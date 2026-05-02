@@ -1,5 +1,9 @@
 # Prompt Optimizer
 
+[![tests](https://github.com/shaiknihal21/prompt-optimizer/actions/workflows/tests.yml/badge.svg)](https://github.com/shaiknihal21/prompt-optimizer/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
+
 A Streamlit app that grades any prompt strictly on a 1–5 rubric, then rewrites it for fewer tokens **without changing the original goal, constraints, or audience**. Backed by your choice of Google Gemini (free tier, default) or Anthropic Claude (paid, optional).
 
 ---
