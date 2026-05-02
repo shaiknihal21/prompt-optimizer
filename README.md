@@ -131,14 +131,25 @@ The e2e tests automatically skip if `GEMINI_API_KEY` / `ANTHROPIC_API_KEY` are n
 
 ## Quality eval (does the optimizer actually help?)
 
-The eval harness proves the optimizer's rewrites improve downstream LLM output, not just shrink token counts. For each test prompt:
+The eval harness exists to test whether the optimizer's rewrites improve (or at least preserve) downstream LLM output, not just shrink token counts. For each test prompt:
 
 1. The optimizer rewrites it.
 2. **Both** original and rewrite are sent to a fresh "executor" LLM call.
 3. A "judge" LLM compares the two outputs **blind** (randomized A/B order) against the user's underlying intent.
 4. The harness aggregates: optimized win-rate, average token delta, per-prompt breakdown.
 
-Run it:
+### What the eval has measured so far
+
+| Run | Test prompts | Judged | Optimized wins | Original wins | Ties | Avg token delta |
+|---|---|---|---|---|---|---|
+| 2026-05-02 (Gemini Flash) | 7 | 3 | 0 | 1 | 2 | -51 tokens |
+
+**Honest read of that result:**
+- The 4 unjudged cases were either skipped by design (`OPTIMAL_NO_CHANGES`, `CANNOT_OPTIMIZE_INTENT_UNCLEAR`) or hit Gemini's free-tier daily quota of 20 requests/model.
+- On the 3 judged cases: the optimized rewrite produced an output **as good as or better than** the original on **2 of 3** (the two ties), while saving an average of 51 tokens per prompt. The single loss was on a vague prompt where the optimizer over-cut a clarifying phrase ("in a way that is easy to understand" → "simply") and the judge preferred the more comprehensive output the original elicited.
+- This is a **smoke-test sample size**, not a publishable headline number. To claim a real win-rate, the eval needs at least 30+ judged cases on a paid quota, ideally with a different-family judge model (Claude/GPT) instead of same-family Gemini.
+
+### Run it yourself
 
 ```powershell
 python -m eval.run_eval                   # all 7 test prompts (~1-2 min)

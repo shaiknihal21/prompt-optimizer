@@ -99,6 +99,13 @@ def _execute_prompt(prompt: str, *, model: str, api_key: str) -> str:
     This is the 'executor' - a stand-in for the downstream LLM the user would
     actually use this prompt against. Uses a clean call (no system prompt,
     moderate temperature) to mimic real-world consumer use.
+
+    Gemini 2.5 has adaptive thinking enabled by default, which consumes the
+    output-token budget before any visible text is produced. We disable it
+    here for two reasons: (a) it makes outputs deterministic w.r.t. the
+    response budget, preventing silent truncation that contaminates judge
+    decisions; (b) it more accurately mimics how casual users actually call
+    the API (no explicit thinking budget set).
     """
     from google import genai
     from google.genai import types
@@ -106,7 +113,8 @@ def _execute_prompt(prompt: str, *, model: str, api_key: str) -> str:
     client = genai.Client(api_key=api_key)
     config = types.GenerateContentConfig(
         temperature=0.7,  # consumer-typical default
-        max_output_tokens=1024,
+        max_output_tokens=2048,
+        thinking_config=types.ThinkingConfig(thinking_budget=0),
     )
     response = _retry_on_429(
         lambda: client.models.generate_content(
